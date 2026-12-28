@@ -1,0 +1,26 @@
+[Unit]
+Description=Gag Studio local 3D comedy maker
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gagstudio
+Environment=GAG_HOST=127.0.0.1 GAG_PORT=8787
+EnvironmentFile=/etc/gagstudio.env
+ExecStart=/usr/bin/python3 -I -B -u /opt/gagstudio/server.py --bind ${GAG_HOST} --port ${GAG_PORT}
+Restart=on-failure
+RestartSec=10s
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

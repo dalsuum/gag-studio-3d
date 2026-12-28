@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.cmd -text
+*.ttf binary
+*.mp3 binary
