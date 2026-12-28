@@ -29,6 +29,26 @@ assert.equal(analyse('the printer jumps, then flips a pancake').skipped.length,1
 assert.equal(analyse('printer jumps then a cat sleeps').plan.length,1);
 assert.equal(verbs('a printer '+'jumps, '.repeat(11)).length,10);
 assert.equal(analyse('a printer '+'jumps, '.repeat(11)).skipped.length,1);
+const longPrompt='Create one original 16-second vertical 9:16 low-poly 3D comedy animation blending two connected comedic moments: an opening rural village setup where blocky young men carry boxes and furniture while chanting "Here we go!" as a young woman gives deadpan, unimpressed side-eye glances, transitioning cleanly into a Bank scene about checking a bank';
+const village=analyse(longPrompt);
+assert.equal(village.world,'village');
+assert.equal(village.id,-1);
+assert.deepEqual(village.plan.map(a=>[a.verb,a.who]),[['carry','mover'],['glance','staff']]);
+assert.equal(village.cargo,'both');assert.equal(village.group,true);assert.equal(village.text[0],'Here we go!');
+assert.ok(village.skipped.length);
+const twoScenes=analyse(longPrompt+' balance after payday. The employee laughs.');
+assert.ok(twoScenes.raw.length>360);assert.equal(twoScenes.scenes.length,2);
+assert.deepEqual(twoScenes.plan.map(a=>a.world),['village','village','bank','bank']);
+assert.equal(twoScenes.plan[2].verb,'balance');
+assert.equal(posesAt(twoScenes,0).state.prop,undefined);
+assert.equal(posesAt(twoScenes,15).state.mover,undefined);
+const cut=analyse('In a village young men carry a chair → Bank ATM jumps twice.');
+assert.equal(cut.scenes[1].id,6);assert.equal(cut.scenes[0].id,-1);
+assert.equal(posesAt(cut,0).state.prop,undefined);
+assert.ok(posesAt(cut,15).state.prop);
+assert.deepEqual(analyse(ideas[0][1]).text,['တစ်ရွာမပြောင်း သူကောင်းမဖြစ်','ရွာမှာတော့ ရုပ်အဆိုးဆုံး…','ဒီရွာမှာတော့ ငါအချောဆုံး။']);
+assert.equal(analyse('A girl waves in the village “Bank ATM”').id,-1);
+assert.ok(html.includes('maxlength="6000"'));
 const speech=analyse('ဝန်ထမ်း: Printer ဘာဖြစ်တာလဲ။\nIT သမား: ရုပ်ချောပြလိုက်ရင် ရတယ်ဗျ။');
 assert.deepEqual(speech.plan.map(a=>[a.who,a.verb]),[['staff','talk'],['tech','talk'],['tech','pose'],['prop','print']]);
 assert.equal(speech.text[0],'Printer ဘာဖြစ်တာလဲ။');
@@ -77,6 +97,9 @@ assert.ok(first.some((v,i)=>v!==other[i]),'Reordering actions must change 3D pix
 frame('office printer jumps then spins',13);
 const frameAgain=frame('office printer jumps then spins',3.75);
 assert.ok(first.every((v,i)=>v===frameAgain[i]),'Seeking must reproduce identical geometry');
+for(const model of [village,twoScenes,cut]){
+ for(let t of [0,3,8,11,12,15])draw(model,t,true);
+}
 for(const [,s] of ideas){
  const model=analyse(s);for(const a of model.plan)draw(model,(a.start+a.end)*.5,true)
 }

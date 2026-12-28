@@ -1,5 +1,6 @@
 "use strict";
 const places={
+village:['ကျေးရွာ','Village',/\b(?:village|countryside|rural|farmland|hamlet)\b|ကျေးရွာ|တောရွာ|ရွာ(?:ထဲ|မှာ|သို့|က|ပြောင်း|လမ်း)|ကျေးလက်/],
 office:['ရုံးခန်း','Office',/office|workplace|company|ရုံး|ကုမ္ပဏီ/],
 server:['ဆာဗာခန်း','Server room',/server room|data ?cent(er|re)|ဆာဗာခန်း|ကွန်ရက်ခန်း/],
 cafe:['ကော်ဖီဆိုင်','Café',/café|cafe|coffee shop|ကော်ဖီဆိုင်|လက်ဖက်ရည်ဆိုင်/],

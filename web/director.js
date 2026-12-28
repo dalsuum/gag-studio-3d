@@ -3,6 +3,8 @@
 // The prompt editor compiles text to timed instructions. No animation frames
 // are stored in the instructions. All poses are functions of timeline time.
 const ideas = [
+ ['Village','ရွာထဲမှာ လူငယ်တွေ ပုံးတွေနဲ့ ပရိဘောဂတွေ သယ်ရင်း “တစ်ရွာမပြောင်း သူကောင်းမဖြစ်” လို့ အော်တယ်။ ကောင်မလေးက မျက်စောင်းထိုးကြည့်တယ် “ရွာမှာတော့ ရုပ်အဆိုးဆုံး…”။ လူငယ်က ပြုံးတယ် “ဒီရွာမှာတော့ ငါအချောဆုံး။”',
+  'In a rural village young men carry boxes and furniture while chanting “New village, new luck!” A young woman gives them a deadpan side-eye “Back home, you came last…” A young man smiles “Here I am the best looking!”'],
  ['Printer','ရုံးမှာ Printer က နှစ်ခါခုန်ပြီး လည်တယ်။ IT သမားက လန့်တယ်။ Printer က စာရွက်ထုတ်တယ်။',
   'In the office the printer jumps twice, spins, the IT guy gasps, then the printer prints.'],
  ['Coffee','ကော်ဖီဆိုင်မှာ ကော်ဖီခွက်က တဖြည်းဖြည်း ကြီးလာတယ်။ ဝန်ထမ်းက နောက်ဆုတ်ပြီး လဲကျတယ်။',
@@ -37,10 +39,15 @@ const props = [
  ['ကြောင်','Cat',/\b(?:cat|kitten)\b|ကြောင်(?!း|့)/]
 ];
 const roles = {
+ mover:['လူငယ်','Mover',/\b(?:young (?:men|man|guys?)|men|boys|movers?|villagers?)\b|လူငယ်(?:တွေ)?|လူရွယ်|ကောင်လေးတွေ|ယောက်ျားလေးတွေ|ရွာသား/],
  staff:['ဝန်ထမ်း','Employee',/\b(?:employee|staff|girl|boy|woman|man|lady|worker|teacher|friend|student|customer|boss|person|she)\b|ဝန်ထမ်း|ဝန်တမ်း|မိန်းကလေး|ကောင်မလေး|ကောင်လေး|ယောက်ျားလေး|သူငယ်ချင်း|သူမ|ဆရာမ|ကျောင်းသား|ကျောင်းသူ|ဧည့်သည်|သူဌေး/],
  tech:['IT သမား','Technician',/\b(?:it\s*(?:guy|man|support|staff|tech|engineer)|technician|tech|engineer|admin)\b|it\s*(?:သမား|ဆရာ|ဝန်ထမ်း|ကောင်လေး|သမားကြီး|သမားလေး|သမားက|က)|အိုင်တီ|နည်းပညာရှင်/]
 };
 const moves = {
+ carry:['သယ်','Carry',/\b(?:carry|carries|carrying|haul|hauls|lug|lugs)\b|သယ်(?:လာ|သွား|ရင်း|နေ)?|(?<!ဝန်)ထမ်း(?:လာ|သွား|ရင်း)?/],
+ chant:['သံပြိုင်အော်','Chant',/\b(?:chants?|chanting|shouts?|shouting)\b|အော်(?:ကြ|တယ်|သည်|နေ)?|သံပြိုင်/],
+ glance:['မျက်စောင်းထိုး','Side-eye',/\b(?:side[ -]?eye|glances?|glares?|rolls? (?:her |his |their )?eyes|looks? sideways)\b|မျက်စောင်း(?:ထိုး)?|စောင်းကြည့်|စောင်းငဲ့/],
+ balance:['လက်ကျန်စစ်','Check balance',/\b(?:check(?:s|ing)?|view(?:s|ing)?) (?:a |his |her |their |my |the )?(?:bank )?(?:account )?(?:balance|statement)\b|(?:ငွေ)?လက်ကျန်(?:ငွေ)?(?:ကို)?\s*စစ်/],
  dance:['ကခုန်','Dance',/\bdanc(?:e[sd]?|ing)\b|ကခုန်|အကက|ကပြ|ကနေတယ်|ကတယ်/],
  jump:['ခုန်','Jump',/\b(?:jump|hop|bounce)(?:s|ed|ped|ing|ping)?\b|ခုန်(?:တက်|ပေါက်)?/],
  spin:['လည်','Spin',/\b(?:spin(?:s|ning)?|spun|twirls?|rotates?|turns? around)\b|လှည့်ပတ်|လည်ပတ်|လည်ထွက်|လှည့်|ချာချာလည်|လည်(?!း)/],
@@ -94,12 +101,47 @@ function tokens(s,entries){
  return out;
 }
 
+// Start a new cast and set at explicit cuts. The next scene cannot
+// supply the first scene's subject or setting. Shield quoted dialogue and
+// ratios like 9:16 from the direction and speaker parsers.
 function direct(raw,override){
+ const saved=[];
+ const protectedText=raw.replace(/[“"]([^"”\n]+)[”"]/gu,(_,line)=>' «'+(saved.push(line)-1)+'» ');
+ const parts=protectedText.split(/\b(?:transition(?:s|ing)?(?:\s+\w+){0,2}\s+(?:in)?to|cut(?:s|ting)? to|scene\s*\d+\s*[:.\-]|next scene|switch(?:es)? to)\b\s*|(?:^|\n)\s*(?:scene\s*\d+|အခန်း\s*[၀-၉0-9]+)\s*[:：\-.]|နောက်တစ်ခန်းမှာ|အခန်းပြောင်း|\s*->\s*|→/giu);
+ const scenes=[],plan=[],skipped=[];
+ for(const part of parts.map(v=>v.trim()).filter(Boolean).slice(0,20)){
+  const scene=directScene(part,override,saved);
+  skipped.push(...scene.skipped);
+  if(!scene.plan.length){
+   if(parts.length===1)return scene;
+   if(!scene.skipped.length)skipped.push(part);
+   continue;
+  }
+  if(plan.length>=10){skipped.push(part);continue}
+  if(scene.plan.length>10-plan.length){scene.plan.length=10-plan.length;skipped.push(part)}
+  for(const a of scene.plan){a.scene=scenes.length;a.id=scene.id;plan.push(a)}
+  scenes.push(scene);
+ }
+ if(!scenes.length)return {...directScene('',override,saved),skipped};
+ const total=plan.reduce((sum,a)=>sum+a.weight,0);
+ let cursor=0;
+ for(const a of plan){
+  a.start=cursor;
+  cursor+=16*a.weight/total;
+  a.end=cursor;
+ }
+ plan[plan.length-1].end=16;
+ return {...scenes[0],scenes,plan,skipped,text:plan.map(a=>a.caption)};
+}
+function directScene(raw,override,saved){
  const normalized=raw.normalize('NFC').trim();
- const input=normalized.toLowerCase(),bare=removeLocations(input);
+ const input=normalized.toLowerCase(),carrying=moves.carry[2].test(input);
+ const bare=removeLocations(carrying?input.replace(/\bbox(?:es)?\b|လက်ဆောင်ဘူး/g,' '):input);
+ const quoteText=s=>s.replace(/«(\d+)»/g,(original,i)=>saved[i]??original).trim();
+ const stageText=normalized.replace(/\b(\d+):(\d+)\b/g,'$1∶$2');
  const objects=tokens(bare,props);
  const id=objects.length?Number(objects[0].key):/\bprints?\b|စာရွက်ထုတ်|ပရင့်ထုတ်/.test(bare)?0:-1;
- const initial=locationIn(input)||stories[id]?.[1]||({13:'server',14:'home'})[id]||'office';
+ const initial=locationIn(input)||(moves.balance[2].test(input)?'bank':null)||stories[id]?.[1]||({13:'server',14:'home'})[id]||'office';
  const plan=[],skipped=[];
  const names={...roles};
  if(id>=0)names.prop=props[id];
@@ -113,27 +155,41 @@ function direct(raw,override){
   const speed=/\b(?:fast|quickly|rapidly)\b|မြန်မြန်|အမြန်/.test(source)?1.55:
     /\bslow(?:ly)?\b|ဖြည်းဖြည်း|နှေးနှေး/.test(source)?.65:1;
   const weight=verb==='talk'?Math.max(1.1,Math.min(4,caption.length/26)):
-    ({arrive:1.2,run:1.25,dance:1.6,fall:.85,burst:.9,shock:.8,wait:.6}[verb]||1)*Math.sqrt(repeat)/speed;
+    ({carry:2.4,chant:1.45,glance:1.32,balance:1.67,arrive:1.2,run:1.25,dance:1.6,fall:.85,burst:.9,shock:.8,wait:.6}[verb]||1)*Math.sqrt(repeat)/speed;
   plan.push({verb,who:owner,world:override==='auto'?world:override,sign,repeat,speed,
     high:/\bhigh\b|အမြင့်|မြင့်မြင့်/.test(source),weight,caption});
  };
  let people=tokens(bare,roles).map(x=>x.key);
- for(const line of normalized.split(/[\n|]+/).map(l=>l.trim()).filter(Boolean)){
+ if(carrying&&!people.includes('mover')&&!/\b(?:woman|girl|lady|employee|technician)\s+carr|(?:ကောင်မလေး|ဝန်ထမ်း)က.{0,18}သယ်/u.test(bare))people.unshift('mover');
+ const group=/\b(?:men|boys|movers|guys|villagers|friends)\b|လူငယ်တွေ|ရွာသားတွေ|ကောင်လေးတွေ|ယောက်ျားလေးတွေ/u.test(input);
+ const furniture=/\b(?:furniture|chair|stool|seat|table)\b|ပရိဘောဂ|ကုလားထိုင်|ခုံ|စားပွဲ/.test(input);
+ const boxes=/\bbox(?:es)?\b|ပုံး|သေတ္တာ|ဘူး/.test(input);
+ const cargo=furniture?(boxes?'both':'chair'):'box';
+ const spoken=stageText.match(/«(\d+)»/u);
+ for(const line of stageText.split(/[\n|]+/).map(l=>l.trim()).filter(Boolean)){
   const dialogue=line.match(/^([^:：]{1,28})[:：]\s*(.+)$/u);
   if(dialogue){
    const speaker=dialogue[1].toLowerCase();
    who=tokens(speaker,roles)[0]?.key||(/^it$/.test(speaker)?'tech':who==='staff'?'tech':'staff');
    hasDialogue=true;
-   add('talk',who,'',dialogue[2].trim());
+   add('talk',who,'',quoteText(dialogue[2]));
    if(id===0 && /ချောပြ|handsome face/i.test(dialogue[2])){
     add('pose',who,'');add('print','prop','');
    }
    continue;
   }
-  for(const phrase of line.toLowerCase().split(/[.,!?;၊။]+|\b(?:and then|then|and|next|finally|after that)\b|ပြီးတော့|ပြီးနောက်|ပြီး|ထို့နောက်|နောက်ဆုံး|အဲဒီနောက်/gu)){
+  const direction=line.toLowerCase()
+   .replace(/«(\d+)»\s+(?=a young man\b)/g,'«$1», ')
+   .replace(/\bside[ -]?eye\s+glances?\b/g,'side-eye')
+   .replace(/\b(?:deadpan|unimpressed)\s*,\s*/g,' ')
+   .replace(/\b(?:boxes?|furniture|chairs?)\s+and\s+(?=furniture|boxes?|chairs?)/g,'cargo ')
+   .replace(/\b(?:while|as)\s+(?=(?:a |the )?(?:young )?(?:woman|girl|lady)\b)/g,', ')
+   .replace(/\b(?:while )?(?:chanting|shouting)\b/g,carrying?' ':'chanting')
+   .replace(/(?:လို့|ဆိုပြီး)\s*အော်(?:တယ်|ကြတယ်)?/g,carrying?' ':'အော်');
+  for(const phrase of direction.replace(/«(\d+)»\s*\.?(?=\s*(?:a |the )?(?:young )?(?:woman|girl|lady)\b)/g,'«$1»,').split(/[.,!?;၊။]+|\b(?:and then|then|and|next|finally|after that)\b|ပြီးတော့|ပြီးနောက်|ပြီး|ထို့နောက်|နောက်ဆုံး|အဲဒီနောက်/gu)){
    const s=phrase.trim();if(!s)continue;
    const loc=locationIn(s);if(loc)world=loc;
-   const text=removeLocations(s),actors=tokens(text,names),actions=tokens(text,moves);
+   const text=removeLocations(carrying?s.replace(/\bbox(?:es)?\b/g,' '):s).replace(/\s+/g,' '),actors=tokens(text,names),actions=tokens(text,moves);
    if(!actions.length){
     if(actors.length)who=actors[0].key;
     let rest=text;
@@ -146,7 +202,6 @@ function direct(raw,override){
    for(let i=0;i<actions.length;i++){
     const {key:verb,start,end}=actions[i];
     const subjects=actors.filter(a=>a.start>=prev&&a.end<=start);
-    const next=actions[i+1]?.start??text.length;
     const src=text.slice(prev,i===actions.length-1?text.length:end);
     const previous=prev;prev=end;
     if(/(?:\b(?:never|no|not|doesn't|don't|won't)\s*|မ)\s*$/.test(text.slice(previous,start))&&verb!=='jam'){skipped.push(s);continue}
@@ -155,6 +210,9 @@ function direct(raw,override){
     else if(/^he\b|^သူက/.test(text))who=people.includes('tech')?'tech':'staff';
     else if(/^it\b/.test(text)&&id>=0)who='prop';
     if(!who)who=id>=0?'prop':people[0];
+    if(verb==='carry'&&(!who||who==='prop'))who='mover';
+    if(verb==='glance'&&(!who||who==='prop'))who='staff';
+    if(verb==='balance'&&(!who||who==='prop'))who='staff';
     let target=who;
     if(['print','fix','jam'].includes(verb)){
      if(verb==='print'?id!==0:![0,1,4,5,11].includes(id)){skipped.push(s);continue}
@@ -165,36 +223,30 @@ function direct(raw,override){
     const startCount=plan.length;
     add(verb,target,src);
     if(plan.length>startCount&&verb==='fix'&&who!=='prop')plan[plan.length-1].helper=who;
-    if(plan.length>startCount&&next===text.length){
-     const quote=phrase.match(/[“"](.+?)[”"]/u);
-     if(quote)plan[plan.length-1].caption=line.match(/[“"](.+?)[”"]/u)?.[1]||quote[1];
+    if(plan.length>startCount){
+     const beat=plan[plan.length-1];
+     const quote=src.match(/«(\d+)»/u)||(verb==='carry'&&/chant|shout|အော်|သံပြိုင်/.test(input)?spoken:null);
+     if(quote)beat.caption=saved[quote[1]]||'';
+     if(verb==='carry'){beat.cargo=cargo;beat.group=group;beat.chant=!!quote||/chant|သံပြိုင်/.test(input)}
     }
    }
   }
  }
  // Keep the simple two/three-line dialogue shortcut when there are no stage directions.
  const lines=normalized.split(/[\n|]+/u).map(s=>s.trim()).filter(Boolean);
- if(!plan.length&&lines.length>=2&&lines.length<=3&&!hasDialogue){
+ if(!plan.length&&lines.length>=2&&lines.length<=3&&!hasDialogue&&!carrying){
   skipped.length=0;
-  lines.forEach((caption,i)=>add('talk',i?'tech':'staff','',caption));
+  lines.forEach((caption,i)=>add('talk',i?'tech':'staff','',quoteText(caption)));
  }
- const total=plan.reduce((sum,a)=>sum+a.weight,0);
- let cursor=0;
- for(const a of plan){
-  a.start=cursor;
-  cursor+=16*a.weight/total;
-  a.end=cursor;
- }
- if(plan.length)plan[plan.length-1].end=16;
  const cast=[...new Set([...people,...plan.map(a=>a.who)])];
  if(id>=0&&!cast.includes('prop'))cast.push('prop');
  const text=plan.map(a=>a.caption);
- return {plan,cast,id,world:plan[0]?.world||initial,key:props[id]?.[1]||'Cast',text,
+ return {plan,cast,id,group,cargo,carrying,hasWoman:/\b(?:girl|woman|lady)\b|ကောင်မလေး|မိန်းကလေး/.test(input),world:plan[0]?.world||initial,key:props[id]?.[1]||'Cast',text,
   known:!!plan.length,skipped,hasDialogue};
 }
 function beatAt(plan,t){return Math.max(0,plan.findIndex(a=>t<a.end||a===plan[plan.length-1]))}
 function beatName(m,a,en){
- const name=(a.who==='prop'?props[m.id]:roles[a.who])[en];
+ const name=(a.who==='prop'?props[a.id??m.id]:roles[a.who])[en];
  const dir=a.sign<0?' ←':a.sign?' →':'';
  return name+' · '+moves[a.verb][en]+dir+(a.repeat>1?' ×'+a.repeat:'');
 }
@@ -207,14 +259,16 @@ function posesAt(m,t){
  const clamp=(v,l=0,h=1)=>min(h,max(l,v));
  const smooth=v=>clamp(v)**2*(3-2*clamp(v));
  const index=beatAt(m.plan,t),beat=m.plan[index],state={};
+ if(m.scenes)m=m.scenes[beat.scene];
+ const withMover=m.cast.includes('mover');
  for(const role of m.cast){
-  const side=role==='prop'?0:role==='tech'?1:-1;
-  const x=m.cast.length===1?0:side*(m.id<0?.72:1.13);
+  const side=role==='prop'?0:role==='tech'||role==='staff'&&withMover?1:-1;
+  const x=m.cast.length===1?0:side*(withMover?1.22:m.id<0?.72:1.13);
   const first=m.plan.find(a=>a.who===role);
   state[role]={x,y:0,z:side?-.12:.08,home:x,side,yaw:0,roll:0,size:1,visible:['arrive','appear'].includes(first?.verb)?0:1,
    nod:0,lean:0,turn:0,step:0,arm:0,shock:0,grin:0,blink:false,talk:0,ok:false,pages:0,sleep:0,spark:0};
  }
- for(const a of m.plan.slice(0,index+1)){
+ for(const a of m.plan.slice(0,m.plan.indexOf(beat)+1)){
   const q=state[a.who],len=a.end-a.start;
   const u=clamp((t-a.start)/len),active=u<1;
   const p=clamp((u-.04)/.85),e=smooth(p),pulse=sin(PI*p);
@@ -222,6 +276,23 @@ function posesAt(m,t){
   const sign=a.sign||(q.x>.2?-1:1);
   const cycles=max(1,Math.round(len*1.35*a.speed)),wave=sin(p*2*PI*cycles)*pulse;
   switch(a.verb){
+   case 'carry':{
+    const dir=a.sign||1;
+    q.cargo=a.cargo==='chair'?'chair':'box';q.group=a.group;
+    q.x=dir*(-2.05+2.29*e);q.z=.14;
+    q.step=sin(p*PI*2*max(2,Math.round(len*.94*a.speed)))*min(1,p*9,(1-p)*9);
+    q.y=.067*abs(q.step);q.lean=-6;q.yaw=dir*42;
+    q.turn=-dir*(16+12*e);q.nod=3*wave;q.grin=.8;q.talk=a.chant?abs(sin(t*15))*pulse:0;
+    break;
+   }
+   case 'glance':{
+    const look=smooth((p-.1)/.12)-.78*smooth((p-.77)/.18);
+    q.glance=look;q.grin=-.9*look;q.nod=-6*look;q.turn=9*look;
+    q.blink=p>.44&&p<.51;
+    break;
+   }
+   case 'chant':q.grin=1;q.talk=abs(sin(15*t))*pulse;q.arm=pulse;q.nod+=10*wave;break;
+   case 'balance':q.cargo='book';q.nod=27*e;q.shock=smooth((p-.48)/.18);q.lean+=6*wave;break;
    case 'walk':case 'run':case 'retreat':case 'arrive':{
     const run=a.verb==='run',enter=a.verb==='arrive';
     let dir=a.verb==='retreat'?q.side||-1:sign;
@@ -271,7 +342,7 @@ function posesAt(m,t){
    case 'shock':q.shock+=min(1,3*pulse);q.y+=.32*sin(PI*clamp(p*2));q.lean-=17*pulse;q.arm+=1.25*pulse;break;
    case 'laugh':q.grin=1;q.lean+=wave*14;q.y+=abs(wave)*.076;q.talk=abs(wave);q.blink=pulse>.35;break;
    case 'wave':q.arm+=(1.18+.42*wave)*pulse;q.turn=17*wave;q.grin=pulse;break;
-   case 'pose':q.grin=1;q.turn=25*pulse;q.nod=-16*pulse;q.arm=1.1*pulse;q.blink=p>.5&&p<.67;break;
+   case 'pose':q.grin=1;q.turn=q.cargo?-24:25*pulse;q.nod=-16*pulse;q.arm=1.1*pulse;q.blink=p>.5&&p<.67;break;
    case 'jam':q.ok=false;q.pages=0;q.roll+=7*wave;break;
    case 'fix':{
     q.ok=p>.52;q.y+=.14*abs(wave);
@@ -291,6 +362,8 @@ function posesAt(m,t){
   q.nod+=21*q.sleep;q.lean+=12*q.sleep;
   q.eye=q.focus?-q.side*.35:clamp((target.x-q.x)*.9,-1,1);
   q.turn+=q.eye*18;
+  if(q.glance){q.eye=(beat.sign||-1)*1.23*q.glance;q.turn+=q.eye*11}
+  if(q.cargo&&!q.focus)q.turn=-q.yaw*.60;
   if(!q.focus)q.nod+=clamp((1-target.y-target.size)*17,-24,17);
  }
  return {state,index,beat,target};

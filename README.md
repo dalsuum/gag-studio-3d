@@ -49,10 +49,20 @@ sudo bash install-ubuntu.sh 192.168.252.50 8787
 
 If you installed from a ZIP, extract the latest release of the source into a new directory and run the installer there. The installer copies the web files and restarts the service. Reload the page and look for **From prompt** and the clickable action timeline. For a foreground session, stop the old process and launch the new checkout with the original arguments.
 
+## Direct more than one scene
+
+V2 accepts up to 6,000 characters and 10 action beats within 16 seconds. Treat the action timeline as the list of instructions the renderer understood. Short clauses work best. A new scene after `→`, `cut to`, `transitioning into` or `အခန်းပြောင်း` gets its own cast and props. The scene label in the timeline shows where the action takes place.
+
+Try **Village** to see two movers carrying a carton and a chair, a side-eye and a reaction. Try this example to add a separate bank scene.
+
+> In a village young men carry boxes and furniture while chanting “Here we go!” A woman gives them a side-eye. → In a bank a customer checks her balance.
+
+Quoted text is treated as a caption. An ATM appears only if you request one or deliberately select its preset. Use the **Edit captions** fields to change individual lines without rewriting the directions.
+
 ## Make a clip
 
-1. Write one action per clause. Use commas, periods, “then”, “ပြီး” or new lines. The order sets the timeline. Include a location or choose one of 10 backgrounds.
-2. Combine an employee, a technician and **one** supported prop or companion. For example, try “In the park a robot runs right, dances, shrinks and vanishes.” Open **How it works** for the vocabulary. Try “twice”, “slowly”, “left” or “high” with a jump.
+1. Write one action per clause. Use commas, periods, “then”, “ပြီး” or new lines. The order sets the timeline. Include a location or choose one of 11 backgrounds.
+2. Combine an employee, a technician and **one** supported prop or companion per scene. For example, try “In the park a robot runs right, dances, shrinks and vanishes.” Open **How it works** for the vocabulary. Try “twice”, “slowly”, “left” or “high” with a jump.
 3. Review the timeline. Click a beat to inspect it. It shows up to 10 recognized actions. Unsupported wording can be missed or misinterpreted. No matching action leaves playback disabled. To subtitle dialogue, put each line on its own line with a speaker label, e.g. `Employee: Is the printer working?` and `IT: It is now!` Two or three plain lines without actions also become dialogue.
 4. Add captions per beat and preview with **Create video**. A preset uses the original three caption fields. Editing the prompt returns to **From prompt**.
 5. Select **Download video** and keep the tab visible for 16 seconds. The browser saves a 720 × 1280 MP4 or WebM, depending on codec support.

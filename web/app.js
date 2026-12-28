@@ -36,6 +36,7 @@ function dialog(more){
   }
  }else for(let t of [
   tx('၁။ နေရာ၊ ဇာတ်ကောင်နဲ့ လုပ်ရပ်တွေကို ရှေ့နောက်အစဉ်အတိုင်း ရေးပါ။ ဥပမာ “ရုံးမှာ Printer က ခုန်ပြီး လည်တယ်။ IT သမားက ရယ်တယ်။”','Name a place, actor and actions in order. Try “In the office the printer jumps, then spins. The technician laughs.”'),
+  tx('ရွာထဲမှာ ပစ္စည်းသယ်တာမျိုး ရေးကြည့်ပါ။ နေရာပြောင်းရင် အခန်းနှစ်ခုကြားမှာ → ထည့်ပါ။','For a new cast or setting put → between scenes. Try “In a village two men carry boxes → In a bank a woman checks her balance.”'),
   tx('၂။ ဝန်ထမ်း၊ IT သမားနဲ့ အောက်ကအရာတွေထဲက တစ်မျိုးကို တွဲသုံးနိုင်ပါတယ်။','Combine an employee and a technician with one of these subjects.')+' '+props.map(p=>p[en]).join(' · '),
   tx('၃။ လုပ်ရပ် ၁၀ ခုအထိ ရေးနိုင်ပါတယ်။ “ဘယ်ဘက်၊ ညာဘက်၊ နှစ်ခါ၊ သုံးခါ၊ မြန်မြန်၊ ဖြည်းဖြည်း” ထည့်ရေးလို့ရပါတယ်။','Use up to ten actions. Try left, right, twice, three times, quickly or slowly.')+' '+Object.values(moves).map(p=>p[en]).join(' · '),
   tx('၄။ စကားပြောခန်းကို တစ်ယောက်တစ်ကြောင်း “ဝန်ထမ်း: ဘာဖြစ်တာလဲ။” လို့ ရေးပါ။ အောက်က အဆင့်တစ်ခုချင်း နှိပ်ကြည့်ပြီး စာတန်းကိုလည်း ပြင်နိုင်ပါတယ်။','Put each line of dialogue on its own line, e.g. “Employee: What happened?” Click a beat to see it and edit its captions below.'),
@@ -55,7 +56,7 @@ $('lang').onclick=()=>{
  else{meta();fields();paint()}
 };
 function beatPreview(a){
- const phase=a.verb==='jump'?.04+.425/a.repeat:a.verb==='arrive'?.78:a.verb==='print'?.75:.48;
+ const phase=a.verb==='carry'?.62:a.verb==='jump'?.04+.425/a.repeat:a.verb==='arrive'?.78:a.verb==='print'?.75:.48;
  return a.start+(a.end-a.start)*phase
 }
 function paint(){
@@ -77,7 +78,7 @@ function available(){
  for(const k of ['make','download','seek','go','play'])$(k).disabled=busy||!m.known||!m.raw.trim()
 }
 function meta(){
- $('count').textContent=idea.value.length+' / 360';$('which').textContent=m.plan?places[m.world][en]:m.key+' · '+places[m.world][en];
+ $('count').textContent=idea.value.length+' / '+idea.maxLength;$('which').textContent=m.plan?places[m.world][en]:m.key+' · '+places[m.world][en];
  document.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',ideas.some(s=>s[0]===x.dataset.k&&s[en+1]===idea.value)&&!!m.plan));
  available();
  if(!m.raw.trim())msg('ဇာတ်လမ်းတစ်ကြောင်း အရင်ရေးပါ။','Write an idea first.');
@@ -95,7 +96,7 @@ function fields(){
   const mid=a?beatPreview(a):[2.16,5.55,14.19][i];
   function inspect(){stop();time=mid;cover=false;paint()}
   if(a){
-   let b=document.createElement('button');b.textContent=(i+1)+'  '+name;b.title=a.start.toFixed(1)+'s · '+places[a.world][en];
+   let b=document.createElement('button');b.textContent=(i+1)+'  '+(m.scenes?.length>1?places[a.world][en]+' · ':'')+name;b.title=a.start.toFixed(1)+'s · '+places[a.world][en];
    b.onclick=inspect;strip.append(b)
   }
   const label=document.createElement('label'),v=document.createElement('textarea');
@@ -132,7 +133,7 @@ function compose(){
      switch(a.verb){
       case 'jump':beep(z+.12*d,234,.27,.12,844);noise(z+.73*d,.16,.36);break;
       case 'burst':case 'fall':noise(z+len*(a.verb==='fall'?.65:.36),.36,.58);beep(z+.38*d,196,.31,.17,49);break;
-      case 'run':case 'walk':case 'arrive':case 'retreat':
+      case 'carry':case 'run':case 'walk':case 'arrive':case 'retreat':
        for(let i=0;i<d*.74;i+=a.verb==='run'?.21:.39)noise(z+i,.105,.36);break;
       case 'jam':beep(z,443,.38,.135,114,1);break;
       case 'print':case 'fix':beep(z+.1*d,570,.16,.12,1030);noise(z+.24*d,Math.min(.6,d*.44),.41);break;

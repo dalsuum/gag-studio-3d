@@ -12,9 +12,9 @@ dialog{color:#2c2742;padding:24px 28px;border:0;border-radius:25px;max-width:min
 </style><body>
 <header><div class="brand"><svg viewBox="0 0 48 48" width="42" height="42"><rect x="4" y="14" width="40" height="30" rx="8" fill="#252032"/><path d="M3 10L40 2 42 11 5 19Z" fill="#7449ef"/><path d="M9 9l7 6m7-9 7 6" stroke="white" stroke-width="4"/><path d="M15 30q9 11 18 0" fill="none" stroke="#ffcf4b" stroke-linecap="round" stroke-width="3.5"/><circle cx="16" cy="24" r="2" fill="white"/><circle cx="32" cy="24" r="2" fill="white"/></svg>Gag Studio</div>
 <div class="tools"><button class="flat" id="help" aria-label="Help"><i data-icon="help"></i><span data-en="How it works">သုံးနည်း</span></button><button id="lang">EN</button></div></header>
-<main><article><div class="badge"><i data-icon="film"></i>3D COMEDY MAKER</div>
+<main><article><div class="badge"><i data-icon="film"></i>3D COMEDY MAKER · V2</div>
 <h1><em data-en="3D comedy">3D ဟာသ</em> <span data-en="in one line">ဖန်တီးမယ်</span></h1><p data-en="Write who does what, in order. Change the verbs to direct the animation.">ဘယ်နေရာမှာ ဘယ်သူ ဘာလုပ်မလဲ အစဉ်လိုက် ရေးပါ။</p>
-<div class="box"><textarea aria-label="Story prompt" id="idea" maxlength="360" spellcheck="false"></textarea><div class="line"><button id="random" class="flat"><i data-icon="dice"></i><span data-en="Try another idea">နမူနာ ပြောင်းမယ်</span></button><small id="count"></small></div></div>
+<div class="box"><textarea aria-label="Story prompt" id="idea" style="height:146px" maxlength="6000" spellcheck="false"></textarea><div class="line"><button id="random" class="flat"><i data-icon="dice"></i><span data-en="Try another idea">နမူနာ ပြောင်းမယ်</span></button><small id="count"></small></div></div>
 <div class="chips" id="examples"></div>
 <div id="timeline" aria-label="Action timeline"></div><p id="missed" hidden></p>
 <div class="row"><span><i data-icon="room"></i><span data-en="Background">နောက်ခံ</span></span><select id="place" aria-label="Background"></select></div>
@@ -35,6 +35,7 @@ dialog{color:#2c2742;padding:24px 28px;border:0;border-radius:25px;max-width:min
 <script>
 "use strict";
 const places={
+village:['ကျေးရွာ','Village',/\b(?:village|countryside|rural|farmland|hamlet)\b|ကျေးရွာ|တောရွာ|ရွာ(?:ထဲ|မှာ|သို့|က|ပြောင်း|လမ်း)|ကျေးလက်/],
 office:['ရုံးခန်း','Office',/office|workplace|company|ရုံး|ကုမ္ပဏီ/],
 server:['ဆာဗာခန်း','Server room',/server room|data ?cent(er|re)|ဆာဗာခန်း|ကွန်ရက်ခန်း/],
 cafe:['ကော်ဖီဆိုင်','Café',/café|cafe|coffee shop|ကော်ဖီဆိုင်|လက်ဖက်ရည်ဆိုင်/],
@@ -126,6 +127,8 @@ function analyse(raw,override='auto',action='auto'){
 // The prompt editor compiles text to timed instructions. No animation frames
 // are stored in the instructions. All poses are functions of timeline time.
 const ideas = [
+ ['Village','ရွာထဲမှာ လူငယ်တွေ ပုံးတွေနဲ့ ပရိဘောဂတွေ သယ်ရင်း “တစ်ရွာမပြောင်း သူကောင်းမဖြစ်” လို့ အော်တယ်။ ကောင်မလေးက မျက်စောင်းထိုးကြည့်တယ် “ရွာမှာတော့ ရုပ်အဆိုးဆုံး…”။ လူငယ်က ပြုံးတယ် “ဒီရွာမှာတော့ ငါအချောဆုံး။”',
+  'In a rural village young men carry boxes and furniture while chanting “New village, new luck!” A young woman gives them a deadpan side-eye “Back home, you came last…” A young man smiles “Here I am the best looking!”'],
  ['Printer','ရုံးမှာ Printer က နှစ်ခါခုန်ပြီး လည်တယ်။ IT သမားက လန့်တယ်။ Printer က စာရွက်ထုတ်တယ်။',
   'In the office the printer jumps twice, spins, the IT guy gasps, then the printer prints.'],
  ['Coffee','ကော်ဖီဆိုင်မှာ ကော်ဖီခွက်က တဖြည်းဖြည်း ကြီးလာတယ်။ ဝန်ထမ်းက နောက်ဆုတ်ပြီး လဲကျတယ်။',
@@ -160,10 +163,15 @@ const props = [
  ['ကြောင်','Cat',/\b(?:cat|kitten)\b|ကြောင်(?!း|့)/]
 ];
 const roles = {
+ mover:['လူငယ်','Mover',/\b(?:young (?:men|man|guys?)|men|boys|movers?|villagers?)\b|လူငယ်(?:တွေ)?|လူရွယ်|ကောင်လေးတွေ|ယောက်ျားလေးတွေ|ရွာသား/],
  staff:['ဝန်ထမ်း','Employee',/\b(?:employee|staff|girl|boy|woman|man|lady|worker|teacher|friend|student|customer|boss|person|she)\b|ဝန်ထမ်း|ဝန်တမ်း|မိန်းကလေး|ကောင်မလေး|ကောင်လေး|ယောက်ျားလေး|သူငယ်ချင်း|သူမ|ဆရာမ|ကျောင်းသား|ကျောင်းသူ|ဧည့်သည်|သူဌေး/],
  tech:['IT သမား','Technician',/\b(?:it\s*(?:guy|man|support|staff|tech|engineer)|technician|tech|engineer|admin)\b|it\s*(?:သမား|ဆရာ|ဝန်ထမ်း|ကောင်လေး|သမားကြီး|သမားလေး|သမားက|က)|အိုင်တီ|နည်းပညာရှင်/]
 };
 const moves = {
+ carry:['သယ်','Carry',/\b(?:carry|carries|carrying|haul|hauls|lug|lugs)\b|သယ်(?:လာ|သွား|ရင်း|နေ)?|(?<!ဝန်)ထမ်း(?:လာ|သွား|ရင်း)?/],
+ chant:['သံပြိုင်အော်','Chant',/\b(?:chants?|chanting|shouts?|shouting)\b|အော်(?:ကြ|တယ်|သည်|နေ)?|သံပြိုင်/],
+ glance:['မျက်စောင်းထိုး','Side-eye',/\b(?:side[ -]?eye|glances?|glares?|rolls? (?:her |his |their )?eyes|looks? sideways)\b|မျက်စောင်း(?:ထိုး)?|စောင်းကြည့်|စောင်းငဲ့/],
+ balance:['လက်ကျန်စစ်','Check balance',/\b(?:check(?:s|ing)?|view(?:s|ing)?) (?:a |his |her |their |my |the )?(?:bank )?(?:account )?(?:balance|statement)\b|(?:ငွေ)?လက်ကျန်(?:ငွေ)?(?:ကို)?\s*စစ်/],
  dance:['ကခုန်','Dance',/\bdanc(?:e[sd]?|ing)\b|ကခုန်|အကက|ကပြ|ကနေတယ်|ကတယ်/],
  jump:['ခုန်','Jump',/\b(?:jump|hop|bounce)(?:s|ed|ped|ing|ping)?\b|ခုန်(?:တက်|ပေါက်)?/],
  spin:['လည်','Spin',/\b(?:spin(?:s|ning)?|spun|twirls?|rotates?|turns? around)\b|လှည့်ပတ်|လည်ပတ်|လည်ထွက်|လှည့်|ချာချာလည်|လည်(?!း)/],
@@ -217,12 +225,47 @@ function tokens(s,entries){
  return out;
 }
 
+// Start a new cast and set at explicit cuts. The next scene cannot
+// supply the first scene's subject or setting. Shield quoted dialogue and
+// ratios like 9:16 from the direction and speaker parsers.
 function direct(raw,override){
+ const saved=[];
+ const protectedText=raw.replace(/[“"]([^"”\n]+)[”"]/gu,(_,line)=>' «'+(saved.push(line)-1)+'» ');
+ const parts=protectedText.split(/\b(?:transition(?:s|ing)?(?:\s+\w+){0,2}\s+(?:in)?to|cut(?:s|ting)? to|scene\s*\d+\s*[:.\-]|next scene|switch(?:es)? to)\b\s*|(?:^|\n)\s*(?:scene\s*\d+|အခန်း\s*[၀-၉0-9]+)\s*[:：\-.]|နောက်တစ်ခန်းမှာ|အခန်းပြောင်း|\s*->\s*|→/giu);
+ const scenes=[],plan=[],skipped=[];
+ for(const part of parts.map(v=>v.trim()).filter(Boolean).slice(0,20)){
+  const scene=directScene(part,override,saved);
+  skipped.push(...scene.skipped);
+  if(!scene.plan.length){
+   if(parts.length===1)return scene;
+   if(!scene.skipped.length)skipped.push(part);
+   continue;
+  }
+  if(plan.length>=10){skipped.push(part);continue}
+  if(scene.plan.length>10-plan.length){scene.plan.length=10-plan.length;skipped.push(part)}
+  for(const a of scene.plan){a.scene=scenes.length;a.id=scene.id;plan.push(a)}
+  scenes.push(scene);
+ }
+ if(!scenes.length)return {...directScene('',override,saved),skipped};
+ const total=plan.reduce((sum,a)=>sum+a.weight,0);
+ let cursor=0;
+ for(const a of plan){
+  a.start=cursor;
+  cursor+=16*a.weight/total;
+  a.end=cursor;
+ }
+ plan[plan.length-1].end=16;
+ return {...scenes[0],scenes,plan,skipped,text:plan.map(a=>a.caption)};
+}
+function directScene(raw,override,saved){
  const normalized=raw.normalize('NFC').trim();
- const input=normalized.toLowerCase(),bare=removeLocations(input);
+ const input=normalized.toLowerCase(),carrying=moves.carry[2].test(input);
+ const bare=removeLocations(carrying?input.replace(/\bbox(?:es)?\b|လက်ဆောင်ဘူး/g,' '):input);
+ const quoteText=s=>s.replace(/«(\d+)»/g,(original,i)=>saved[i]??original).trim();
+ const stageText=normalized.replace(/\b(\d+):(\d+)\b/g,'$1∶$2');
  const objects=tokens(bare,props);
  const id=objects.length?Number(objects[0].key):/\bprints?\b|စာရွက်ထုတ်|ပရင့်ထုတ်/.test(bare)?0:-1;
- const initial=locationIn(input)||stories[id]?.[1]||({13:'server',14:'home'})[id]||'office';
+ const initial=locationIn(input)||(moves.balance[2].test(input)?'bank':null)||stories[id]?.[1]||({13:'server',14:'home'})[id]||'office';
  const plan=[],skipped=[];
  const names={...roles};
  if(id>=0)names.prop=props[id];
@@ -236,27 +279,41 @@ function direct(raw,override){
   const speed=/\b(?:fast|quickly|rapidly)\b|မြန်မြန်|အမြန်/.test(source)?1.55:
     /\bslow(?:ly)?\b|ဖြည်းဖြည်း|နှေးနှေး/.test(source)?.65:1;
   const weight=verb==='talk'?Math.max(1.1,Math.min(4,caption.length/26)):
-    ({arrive:1.2,run:1.25,dance:1.6,fall:.85,burst:.9,shock:.8,wait:.6}[verb]||1)*Math.sqrt(repeat)/speed;
+    ({carry:2.4,chant:1.45,glance:1.32,balance:1.67,arrive:1.2,run:1.25,dance:1.6,fall:.85,burst:.9,shock:.8,wait:.6}[verb]||1)*Math.sqrt(repeat)/speed;
   plan.push({verb,who:owner,world:override==='auto'?world:override,sign,repeat,speed,
     high:/\bhigh\b|အမြင့်|မြင့်မြင့်/.test(source),weight,caption});
  };
  let people=tokens(bare,roles).map(x=>x.key);
- for(const line of normalized.split(/[\n|]+/).map(l=>l.trim()).filter(Boolean)){
+ if(carrying&&!people.includes('mover')&&!/\b(?:woman|girl|lady|employee|technician)\s+carr|(?:ကောင်မလေး|ဝန်ထမ်း)က.{0,18}သယ်/u.test(bare))people.unshift('mover');
+ const group=/\b(?:men|boys|movers|guys|villagers|friends)\b|လူငယ်တွေ|ရွာသားတွေ|ကောင်လေးတွေ|ယောက်ျားလေးတွေ/u.test(input);
+ const furniture=/\b(?:furniture|chair|stool|seat|table)\b|ပရိဘောဂ|ကုလားထိုင်|ခုံ|စားပွဲ/.test(input);
+ const boxes=/\bbox(?:es)?\b|ပုံး|သေတ္တာ|ဘူး/.test(input);
+ const cargo=furniture?(boxes?'both':'chair'):'box';
+ const spoken=stageText.match(/«(\d+)»/u);
+ for(const line of stageText.split(/[\n|]+/).map(l=>l.trim()).filter(Boolean)){
   const dialogue=line.match(/^([^:：]{1,28})[:：]\s*(.+)$/u);
   if(dialogue){
    const speaker=dialogue[1].toLowerCase();
    who=tokens(speaker,roles)[0]?.key||(/^it$/.test(speaker)?'tech':who==='staff'?'tech':'staff');
    hasDialogue=true;
-   add('talk',who,'',dialogue[2].trim());
+   add('talk',who,'',quoteText(dialogue[2]));
    if(id===0 && /ချောပြ|handsome face/i.test(dialogue[2])){
     add('pose',who,'');add('print','prop','');
    }
    continue;
   }
-  for(const phrase of line.toLowerCase().split(/[.,!?;၊။]+|\b(?:and then|then|and|next|finally|after that)\b|ပြီးတော့|ပြီးနောက်|ပြီး|ထို့နောက်|နောက်ဆုံး|အဲဒီနောက်/gu)){
+  const direction=line.toLowerCase()
+   .replace(/«(\d+)»\s+(?=a young man\b)/g,'«$1», ')
+   .replace(/\bside[ -]?eye\s+glances?\b/g,'side-eye')
+   .replace(/\b(?:deadpan|unimpressed)\s*,\s*/g,' ')
+   .replace(/\b(?:boxes?|furniture|chairs?)\s+and\s+(?=furniture|boxes?|chairs?)/g,'cargo ')
+   .replace(/\b(?:while|as)\s+(?=(?:a |the )?(?:young )?(?:woman|girl|lady)\b)/g,', ')
+   .replace(/\b(?:while )?(?:chanting|shouting)\b/g,carrying?' ':'chanting')
+   .replace(/(?:လို့|ဆိုပြီး)\s*အော်(?:တယ်|ကြတယ်)?/g,carrying?' ':'အော်');
+  for(const phrase of direction.replace(/«(\d+)»\s*\.?(?=\s*(?:a |the )?(?:young )?(?:woman|girl|lady)\b)/g,'«$1»,').split(/[.,!?;၊။]+|\b(?:and then|then|and|next|finally|after that)\b|ပြီးတော့|ပြီးနောက်|ပြီး|ထို့နောက်|နောက်ဆုံး|အဲဒီနောက်/gu)){
    const s=phrase.trim();if(!s)continue;
    const loc=locationIn(s);if(loc)world=loc;
-   const text=removeLocations(s),actors=tokens(text,names),actions=tokens(text,moves);
+   const text=removeLocations(carrying?s.replace(/\bbox(?:es)?\b/g,' '):s).replace(/\s+/g,' '),actors=tokens(text,names),actions=tokens(text,moves);
    if(!actions.length){
     if(actors.length)who=actors[0].key;
     let rest=text;
@@ -269,7 +326,6 @@ function direct(raw,override){
    for(let i=0;i<actions.length;i++){
     const {key:verb,start,end}=actions[i];
     const subjects=actors.filter(a=>a.start>=prev&&a.end<=start);
-    const next=actions[i+1]?.start??text.length;
     const src=text.slice(prev,i===actions.length-1?text.length:end);
     const previous=prev;prev=end;
     if(/(?:\b(?:never|no|not|doesn't|don't|won't)\s*|မ)\s*$/.test(text.slice(previous,start))&&verb!=='jam'){skipped.push(s);continue}
@@ -278,6 +334,9 @@ function direct(raw,override){
     else if(/^he\b|^သူက/.test(text))who=people.includes('tech')?'tech':'staff';
     else if(/^it\b/.test(text)&&id>=0)who='prop';
     if(!who)who=id>=0?'prop':people[0];
+    if(verb==='carry'&&(!who||who==='prop'))who='mover';
+    if(verb==='glance'&&(!who||who==='prop'))who='staff';
+    if(verb==='balance'&&(!who||who==='prop'))who='staff';
     let target=who;
     if(['print','fix','jam'].includes(verb)){
      if(verb==='print'?id!==0:![0,1,4,5,11].includes(id)){skipped.push(s);continue}
@@ -288,36 +347,30 @@ function direct(raw,override){
     const startCount=plan.length;
     add(verb,target,src);
     if(plan.length>startCount&&verb==='fix'&&who!=='prop')plan[plan.length-1].helper=who;
-    if(plan.length>startCount&&next===text.length){
-     const quote=phrase.match(/[“"](.+?)[”"]/u);
-     if(quote)plan[plan.length-1].caption=line.match(/[“"](.+?)[”"]/u)?.[1]||quote[1];
+    if(plan.length>startCount){
+     const beat=plan[plan.length-1];
+     const quote=src.match(/«(\d+)»/u)||(verb==='carry'&&/chant|shout|အော်|သံပြိုင်/.test(input)?spoken:null);
+     if(quote)beat.caption=saved[quote[1]]||'';
+     if(verb==='carry'){beat.cargo=cargo;beat.group=group;beat.chant=!!quote||/chant|သံပြိုင်/.test(input)}
     }
    }
   }
  }
  // Keep the simple two/three-line dialogue shortcut when there are no stage directions.
  const lines=normalized.split(/[\n|]+/u).map(s=>s.trim()).filter(Boolean);
- if(!plan.length&&lines.length>=2&&lines.length<=3&&!hasDialogue){
+ if(!plan.length&&lines.length>=2&&lines.length<=3&&!hasDialogue&&!carrying){
   skipped.length=0;
-  lines.forEach((caption,i)=>add('talk',i?'tech':'staff','',caption));
+  lines.forEach((caption,i)=>add('talk',i?'tech':'staff','',quoteText(caption)));
  }
- const total=plan.reduce((sum,a)=>sum+a.weight,0);
- let cursor=0;
- for(const a of plan){
-  a.start=cursor;
-  cursor+=16*a.weight/total;
-  a.end=cursor;
- }
- if(plan.length)plan[plan.length-1].end=16;
  const cast=[...new Set([...people,...plan.map(a=>a.who)])];
  if(id>=0&&!cast.includes('prop'))cast.push('prop');
  const text=plan.map(a=>a.caption);
- return {plan,cast,id,world:plan[0]?.world||initial,key:props[id]?.[1]||'Cast',text,
+ return {plan,cast,id,group,cargo,carrying,hasWoman:/\b(?:girl|woman|lady)\b|ကောင်မလေး|မိန်းကလေး/.test(input),world:plan[0]?.world||initial,key:props[id]?.[1]||'Cast',text,
   known:!!plan.length,skipped,hasDialogue};
 }
 function beatAt(plan,t){return Math.max(0,plan.findIndex(a=>t<a.end||a===plan[plan.length-1]))}
 function beatName(m,a,en){
- const name=(a.who==='prop'?props[m.id]:roles[a.who])[en];
+ const name=(a.who==='prop'?props[a.id??m.id]:roles[a.who])[en];
  const dir=a.sign<0?' ←':a.sign?' →':'';
  return name+' · '+moves[a.verb][en]+dir+(a.repeat>1?' ×'+a.repeat:'');
 }
@@ -330,14 +383,16 @@ function posesAt(m,t){
  const clamp=(v,l=0,h=1)=>min(h,max(l,v));
  const smooth=v=>clamp(v)**2*(3-2*clamp(v));
  const index=beatAt(m.plan,t),beat=m.plan[index],state={};
+ if(m.scenes)m=m.scenes[beat.scene];
+ const withMover=m.cast.includes('mover');
  for(const role of m.cast){
-  const side=role==='prop'?0:role==='tech'?1:-1;
-  const x=m.cast.length===1?0:side*(m.id<0?.72:1.13);
+  const side=role==='prop'?0:role==='tech'||role==='staff'&&withMover?1:-1;
+  const x=m.cast.length===1?0:side*(withMover?1.22:m.id<0?.72:1.13);
   const first=m.plan.find(a=>a.who===role);
   state[role]={x,y:0,z:side?-.12:.08,home:x,side,yaw:0,roll:0,size:1,visible:['arrive','appear'].includes(first?.verb)?0:1,
    nod:0,lean:0,turn:0,step:0,arm:0,shock:0,grin:0,blink:false,talk:0,ok:false,pages:0,sleep:0,spark:0};
  }
- for(const a of m.plan.slice(0,index+1)){
+ for(const a of m.plan.slice(0,m.plan.indexOf(beat)+1)){
   const q=state[a.who],len=a.end-a.start;
   const u=clamp((t-a.start)/len),active=u<1;
   const p=clamp((u-.04)/.85),e=smooth(p),pulse=sin(PI*p);
@@ -345,6 +400,23 @@ function posesAt(m,t){
   const sign=a.sign||(q.x>.2?-1:1);
   const cycles=max(1,Math.round(len*1.35*a.speed)),wave=sin(p*2*PI*cycles)*pulse;
   switch(a.verb){
+   case 'carry':{
+    const dir=a.sign||1;
+    q.cargo=a.cargo==='chair'?'chair':'box';q.group=a.group;
+    q.x=dir*(-2.05+2.29*e);q.z=.14;
+    q.step=sin(p*PI*2*max(2,Math.round(len*.94*a.speed)))*min(1,p*9,(1-p)*9);
+    q.y=.067*abs(q.step);q.lean=-6;q.yaw=dir*42;
+    q.turn=-dir*(16+12*e);q.nod=3*wave;q.grin=.8;q.talk=a.chant?abs(sin(t*15))*pulse:0;
+    break;
+   }
+   case 'glance':{
+    const look=smooth((p-.1)/.12)-.78*smooth((p-.77)/.18);
+    q.glance=look;q.grin=-.9*look;q.nod=-6*look;q.turn=9*look;
+    q.blink=p>.44&&p<.51;
+    break;
+   }
+   case 'chant':q.grin=1;q.talk=abs(sin(15*t))*pulse;q.arm=pulse;q.nod+=10*wave;break;
+   case 'balance':q.cargo='book';q.nod=27*e;q.shock=smooth((p-.48)/.18);q.lean+=6*wave;break;
    case 'walk':case 'run':case 'retreat':case 'arrive':{
     const run=a.verb==='run',enter=a.verb==='arrive';
     let dir=a.verb==='retreat'?q.side||-1:sign;
@@ -394,7 +466,7 @@ function posesAt(m,t){
    case 'shock':q.shock+=min(1,3*pulse);q.y+=.32*sin(PI*clamp(p*2));q.lean-=17*pulse;q.arm+=1.25*pulse;break;
    case 'laugh':q.grin=1;q.lean+=wave*14;q.y+=abs(wave)*.076;q.talk=abs(wave);q.blink=pulse>.35;break;
    case 'wave':q.arm+=(1.18+.42*wave)*pulse;q.turn=17*wave;q.grin=pulse;break;
-   case 'pose':q.grin=1;q.turn=25*pulse;q.nod=-16*pulse;q.arm=1.1*pulse;q.blink=p>.5&&p<.67;break;
+   case 'pose':q.grin=1;q.turn=q.cargo?-24:25*pulse;q.nod=-16*pulse;q.arm=1.1*pulse;q.blink=p>.5&&p<.67;break;
    case 'jam':q.ok=false;q.pages=0;q.roll+=7*wave;break;
    case 'fix':{
     q.ok=p>.52;q.y+=.14*abs(wave);
@@ -414,6 +486,8 @@ function posesAt(m,t){
   q.nod+=21*q.sleep;q.lean+=12*q.sleep;
   q.eye=q.focus?-q.side*.35:clamp((target.x-q.x)*.9,-1,1);
   q.turn+=q.eye*18;
+  if(q.glance){q.eye=(beat.sign||-1)*1.23*q.glance;q.turn+=q.eye*11}
+  if(q.cargo&&!q.focus)q.turn=-q.yaw*.60;
   if(!q.focus)q.nod+=clamp((1-target.y-target.size)*17,-24,17);
  }
  return {state,index,beat,target};
@@ -504,8 +578,87 @@ function rack(a){
  for(let i=0;i<10;i++){let y=.21+i*.315;B(a,0,y,.35,1.13,.255,.09,0x121c31,.014);
  for(let j=0;j<8;j++)B(a,-.438+j*.122,y,.405,.069,j<4?.061:.14,.027,j<4?((i+j)%4?aqua:gold):slate)}
 }
+function village(night){
+ const sky=night?0x31375c:0x8bd8f8,road=night?0xa58a7b:0xdda464;
+ B(root,0,4,-11,44,17,.2,sky);
+ for(let i=-3;i<=3;i++)for(let j=-4;j<=3;j++)B(root,i*2,-.075,j*2,2.01,.14,2.01,night?0x467357:0x89b950);
+ B(root,0,-.022,.12,24,.042,3.16,road);
+ C(T(root,-.96,5.25,-8.5,0,90),0,0,0,.69,.08,night?paper:0xffdd75,32);
+ for(let j=-3;j<=3;j++){
+  const z=-8.9,x=j*2.88;
+  C(root,x,1.14,z,3.7,3.5+(j%3)*.74,j%2?0x509e8d:0x60b7a1,8,.22);
+  for(let i=-1;i<=1;i++)B(root,x*1.4+i*.69,5.95+(j%3)*.69+.13*(1-abs(i)),-9,.91,i?.43:.76,.38,night?0x6977aa:paper,.16);
+ }
+ function hut(x,z,yaw,roof){
+  const a=T(root,x,0,z,yaw);
+  for(const i of SS)for(const j of SS)B(a,1.04*i,.59,.73*j,.125,1.22,.128,wood);
+  B(a,0,.629,0,2.56,.16,1.89,wood,.024);
+  B(a,0,1.399,0,2.331,1.41,1.608,tan,.02);
+  for(let i=-6;i<=6;i++)B(a,.178*i,1.39,.811,.034,1.379,.024,0xb4723d);
+  for(let i of SS){
+   B(a,i*.622,1.466,.855,.64,.721,.115,wood);
+   B(a,i*.622,1.471,.92,.511,.556,.037,night?gold:0x364457);
+   for(let j of SS)B(a,i*.622+j*.33,1.47,.925,.123,.72,.055,teal);
+   B(T(a,.696*i,2.46,0,0,0,-i*34),0,0,0,1.77,.176,2.32,roof,.03);
+   for(let j=-5;j<=5;j++)B(T(a,.69*i,2.543,.202*j,0,0,-i*34),0,0,0,1.812,.078,.063,roof);
+  }
+  C(T(a,0,2.136,0,0,90),0,0,0,.889,1.657,tan,3);
+  B(a,0,2.947,0,.142,.144,2.44,wood,.031)
+ }
+ hut(-1.66,-4.21,14,0xad532d);hut(1.59,-5.03,-12,0xc77a28);hut(4.79,-3.61,-14,0x9d4430);hut(-5.22,-5.46,8,0xb36d36);
+ for(const x of [-3.61,.16,3.74]){
+  const a=T(root,x,0,-4.22-x*.18,0,0,-5);
+  C(a,0,1.712,0,.155,3.41,wood,9,.07);
+  for(let j=0;j<9;j++){
+   const branch=T(a,0,3.38,0,j*137,13+j*4);
+   B(branch,0,.16,.43,.385,.118,1.01,j%2?0x238258:0x449946,.054);
+   B(T(branch,0,.03,.899,0,28),0,0,.29,.265,.083,.634,j%2?0x238258:0x449946,.035);
+  }
+ }
+ for(let i=-16;i<=16;i++){
+  let x=i*.35;
+  if(abs(x)>.715){
+   B(T(root,x,.364,-1.85,0,0,3*cos(i)),0,0,0,.12,.78+.097*cos(i*4),.11,tan,.017);
+   for(let j of SS)B(root,x,.398+j*.174,-1.773,.358,.076,.071,wood);
+  }
+  for(let j of SS){
+   let a=T(root,x,0,j*1.49+.12*sin(i*7));
+   for(let k=-1;k<=1;k++)C(T(a,k*.08,.12,0,0,0,-k*29),0,0,0,.068,.26+.09*sin(i),i%3?0x65a738:0x9dc231,5,.005);
+   if(i%4===0)B(a,0,.24,0,.09,.104,.114,j===1?red:gold,.016)
+  }
+  B(root,x,.002,1.22*sin(i*27),.13,.003,.087,i%2?0xc18f59:0xeabc88)
+ }
+ return road
+}
+function luggage(b,kind){
+ if(kind==='chair'){
+  let a=T(b,0,.303,.607,0,0,0,.88);
+  B(a,0,0,0,.82,.108,.699,wood,.02);
+  for(let i of SS){
+   for(let j of SS)B(a,.34*i,-.34,.258*j,.092,.667,.085,tan,.014);
+   B(a,.337*i,.33,.289,.084,.738,.09,wood,.014)
+  }
+  for(let j of [0,1])B(a,0,.42+j*.194,.29,.698,.135,.066,0xb56532,.014);
+ }else if(kind==='book'){
+  let a=T(b,0,.434,.574,0,21);
+  for(let i of SS){
+   let side=T(a,i*.202,0,0,-i*17);
+   B(side,0,0,0,.432,.51,.067,0x0f747d,.021);
+   B(side,0,.04,-.04,.402,.409,.02,paper);
+   for(let j=0;j<3;j++)B(side,0,.128-j*.067,.039,.255,.022,.016,white)
+  }
+ }else{
+  B(b,0,.494,.621,.81,.586,.673,0xc58a4b,.021);
+  B(b,0,.784,.621,.13,.014,.676,0xeec684);
+  B(b,0,.506,.96,.13,.571,.013,0xeec684);
+  B(b,-.225,.565,.962,.218,.134,.023,paper);
+  for(let i=-2;i<=2;i++)B(b,-.225+i*.032,.57,.978,i%2?.011:.023,.082,.008,ink);
+  for(let i of SS)B(b,.408*i,.531,.621,.016,.102,.246,wood,.008)
+ }
+}
 function room(m){
  const w=m.world,n=m.night,t=root;
+ if(w==='village')return village(n);
  let floor=({park:0x7dc780,cafe:0xd29767,home:0xebba88,server:0x899ab3,gym:0x95b0bc,kitchen:0xe4bb91})[w]||0xb4c9d6;
  const wall=({park:0x9ae0fe,cafe:0xefbb7d,home:0xbab2e9,server:0x547594,gym:0xf9bc41,school:0xf9d399,kitchen:0x97d6be,bank:0xa1c0e8,hospital:0xaadfd7})[w]||0xb3d4e3;
  // tiled floor extends behind the moving camera
@@ -569,16 +722,20 @@ function actor(a,h){
  B(b,0,.472,0,.614,.603,.41,shirt,.052);B(b,0,.798,0,.243,.247,.236,skin,.029);
  for(let i of SS){
   B(T(b,i*.097,.729,.181,0,0,36*i),0,0,0,.142,.163,.135,tech?0x055069:paper,.014);
-  if(!tech)rod(b,[i*.144,.775,.229],[0,.43,.24],.03,.026,ink);else B(b,0,.591+i*.055,.214,.032,.032,.018,paper);
+  if(!tech&&!h.casual)rod(b,[i*.144,.775,.229],[0,.43,.24],.03,.026,ink);else B(b,0,.591+i*.055,.214,.032,.032,.018,paper);
   let up=raise*(i===h.inside?1:.34),el=[i*(.441+.073*up),.332+.143*up,.087+.095*up],wr=[i*(.391+.275*up),.056+.639*up,.155+.207*up+.226*i*step];
+  if(h.cargo){
+   el=[i*.431,.213,.219];wr=[i*.428,.306,.581]
+  }
   if(i===1&&tech&&!h.freeHand){el=[.475,.31+.226*sip,.133];wr=[.449-.093*sip,.454+.473*sip,.479+.128*sip];mug(T(b,wr[0]-.213,wr[1],wr[2],0,-26*sip),.914)}
   let sh=[i*.318,.633,0],mid=add(mul(sh,.28),mul(el,.72));
   rod(b,add(sh,mul(sub(sh,el),.3)),mid,.212,.261,shirt);rod(b,mid,el,.168,.18,skin);rod(b,add(el,mul(sub(el,wr),.13)),wr,.162,.166,skin);
   B(b,...wr,.182,.196,.168,skin,.029);for(let j=-1;j<=1;j++)B(b,wr[0],wr[1]+j*.05,wr[2]+.085,.145,.042,.037,skin,.008)
  }
+ if(h.cargo)luggage(b,h.cargo);
  if(tech){B(b,-.165,.464,.213,.183,.121,.019,paper,.012);B(b,-.207,.464,.228,.016,.083,.012,ink);B(b,-.137,.464,.228,.017,.086,.012,ink);B(b,-.137,.497,.228,.07,.018,.012,ink);
  for(let s of SS)B(b,.159+s*.032,.51,.214,.037,.134,.022,s===1?gold:red);B(b,.159,.413,.22,.16,.14,.028,0x006779,.018)}
- else{B(b,0,.367,.23,.166,.21,.034,paper,.012);B(b,0,.382,.256,.088,.078,.016,blue);B(b,0,.315,.256,.115,.018,.012,ink)}
+ else if(!h.casual){B(b,0,.367,.23,.166,.21,.034,paper,.012);B(b,0,.382,.256,.088,.078,.016,blue);B(b,0,.315,.256,.115,.018,.012,ink)}
  let f=T(b,0,1.196,0,h.turn,h.nod,h.roll);
  B(f,0,0,0,.818,.78,.697,skin,.082);B(f,0,.192,-.174,.851,.494,.479,hair,.067);B(f,0,.353,-.004,.874,.166,.723,hair,.046);
  if(woman){
@@ -593,12 +750,12 @@ function actor(a,h){
  for(let s of SS){
   B(f,s*.43,-.044,.052,.097,.17,.133,skin,.029);
   let e=T(f,s*.188,.019,.352);
-  if(!blink){let ht=.152+.036*shock;B(e,0,0,0,.193,ht,.028,white,.012);B(e,h.eye*.047,0,.024,.097,ht*.96,.026,ink,.005);B(e,h.eye*.047-.017,.036,.046,.026,.024,.009,white);if(woman)B(e,0,ht/2,.03,.221,.025,.037,ink)}
+  if(!blink){let ht=.152+.036*shock-.063*(h.glance||0);B(e,0,0,0,.193,ht,.028,white,.012);B(e,h.eye*.047,0,.024,.097,ht*.96,.026,ink,.005);B(e,h.eye*.047-.017,.036,.046,.026,.024,.009,white);if(woman)B(e,0,ht/2,.03,.221,.025,.037,ink)}
   else B(e,0,0,.014,.182,.027,.028,ink);
   if(tech){for(let k of SS){B(e,0,k*.126,.082,.334,.04,.059,ink,.006);B(e,k*.151,0,.082,.041,.252,.063,ink,.005)}
   B(e,s*.217,.018,-.122,.043,.044,.455,ink);B(T(e,-.091,.054,.099,0,0,-35),0,0,0,.017,.077,.012,white)}
   else B(f,s*.268,-.101,.353,.094,.031,.016,0xea856c);
-  B(T(e,0,(tech?.187:.151)+.037*shock,.05,0,0,s*(3+18*h.anger-9*shock)),0,0,0,.224,.039,.054,hair,.008)
+  B(T(e,0,(tech?.187:.151)+.037*shock,.05,0,0,s*(3+18*h.anger-9*shock)+11*(h.glance||0)),0,0,0,.224,.039,.054,hair,.008)
  }
  if(tech)B(f,0,.031,.429,.121,.045,.07,ink);B(f,0,-.076,.377,.098,.085,.096,skin,.024);
  if(h.talk>.2){B(f,0,-.225,.379,.19,.096*h.talk,.03,0x502438,.012)}
@@ -741,13 +898,21 @@ function companion(a,id,q,t,color){
 }
 function directed(m,t,cover){
  const {state,beat,target:q,index}=posesAt(m,t);
+ if(m.scenes)m={...m,...m.scenes[beat.scene]};
  const u=sat((t-beat.start)/(beat.end-beat.start));
  const height=role=>role==='prop'?[1.65,.99,1.07,1.29,1.32,2.1,1.92,.85,.43,3,.29,1.47,1.32,2.3,1.76][m.id]:2.5;
  const subjectHeight=height(beat.who)*q.size;
  let wide=cover||beat.helper||['grow','shrink','walk','run','arrive','retreat','fall','stand','fly','jump','burst','vanish','appear'].includes(beat.verb);
  const close=['talk','laugh','shock','wave','pose'].includes(beat.verb);
  const yaw=(index%2?1:-1)*(8-13*E(0,1,u));
- if(wide){
+ if(beat.verb==='pose'&&q.cargo&&!cover){
+  view([q.x+.16,1.726,q.z],2.62-.37*E(0,.6,u),14-12*u,5);
+ }else if(beat.verb==='carry'){
+  const dir=beat.sign||1;
+  view([dir*(-.89+.83*E(0,1,u)),1.43,.1],5.24-1.01*E(0,1,u),dir*(9-14*u),7);
+ }else if(beat.verb==='glance'&&!cover){
+  view([q.x-.12,1.955,q.z],1.97-.37*E(.05,.34,u),-7+9*u,4);
+ }else if(wide){
   const visible=Object.values(state).filter(s=>s.visible>.001);
   const xs=visible.map(s=>s.x-sin(s.roll*rad)*s.size*(s.side?1.1:.7));
   const left=min(-.55,...xs),right=max(.55,...xs);
@@ -782,8 +947,18 @@ function directed(m,t,cover){
    else if(m.id===2)mug(T(f,0,.495,0),3.25);
    else object(f,m.id,0,s.ok,0,0,s);
   }else{
-   const tech=role==='tech';
-   actor(f,{woman:!tech&&!m.male,tech,freeHand:true,inside:-s.side,shirt:tech?teal:m.color||0xea5941,
+   const tech=role==='tech',mover=role==='mover';
+   const casual=beat.world==='village'||mover||s.cargo;
+   if(s.group&&s.cargo){
+    const dir=s.yaw<0?-1:1,x=s.x-dir*1.25,z=s.z-.68;
+    shade(floor,x,.49,z);
+    actor(T(root,x,.055*abs(s.step),z,s.yaw+6,0,0,.96),
+     {woman:false,tech:false,casual:true,cargo:m.cargo==='both'?'chair':s.cargo,shirt:0x357fb2,
+      inside:1,step:-s.step,bob:.021*cos(t*5),bend:-5,tilt:1,turn:-s.yaw*.64,nod:5*cos(t*5),roll:2,
+      eye:dir,blink:(t+.55)%3.13<.108,anger:0,shock:0,smile:.82,raise:0,sip:0,talk:s.talk})
+   }
+   actor(f,{woman:role==='staff'&&(m.hasWoman||!m.male),tech,freeHand:true,inside:-s.side,casual,
+    cargo:s.cargo,glance:s.glance,shirt:tech?teal:mover?0xef703d:m.color||(casual?0x9549a7:0xea5941),
     bob:.022*sin(t*4),bend:s.lean,tilt:sin(t*4)*1.4,turn:s.turn,nod:s.nod+2*sin(t*4),roll:3*cos(t*3),
     step:s.step,blink:s.blink||s.sleep>.51||(t+(tech?.62:.14))%3.3<.112,eye:s.eye,shock:s.shock,anger:0,
     smile:s.grin,raise:.12+s.arm,sip:0,talk:s.talk})
@@ -839,6 +1014,12 @@ return function(m,t,subtitles=true,cover=false){
  if(!m.plan&&k===3&&t>10.58){ctx.fillStyle='white';ctx.font='900 58px Arial';ctx.fillText('Z z z',162,299+18*sin(t*4))}
  if(m.plan){if(!cover&&subtitles&&beatIndex>=0)caption(m.text[beatIndex],beatIndex%3)}
  else if(!cover&&subtitles){let part=t<4.96?0:t<8.603?1:2;if(t>.1&&t<4.9||t>=5&&t<8.38||t>=11.265&&t<15.92)caption(m.text[part],part)}
+ if(m.scenes?.length>1&&beatIndex>=0&&!cover){
+  const beat=m.plan[beatIndex],scene=m.scenes[beat.scene];
+  const fadeIn=beat.scene>0?1-E(0,.19,t-scene.plan[0].start):0;
+  const fadeOut=beat.scene<m.scenes.length-1?1-E(0,.19,scene.plan[scene.plan.length-1].end-t):0;
+  ctx.fillStyle='rgba(17,12,39,'+max(fadeIn,fadeOut)+')';ctx.fillRect(0,0,720,1280)
+ }
  if(t>15.79&&!cover){ctx.fillStyle='rgba(17,12,39,'+E(15.79,16,t)+')';ctx.fillRect(0,0,720,1280)}
 }
 }
@@ -882,6 +1063,7 @@ function dialog(more){
   }
  }else for(let t of [
   tx('၁။ နေရာ၊ ဇာတ်ကောင်နဲ့ လုပ်ရပ်တွေကို ရှေ့နောက်အစဉ်အတိုင်း ရေးပါ။ ဥပမာ “ရုံးမှာ Printer က ခုန်ပြီး လည်တယ်။ IT သမားက ရယ်တယ်။”','Name a place, actor and actions in order. Try “In the office the printer jumps, then spins. The technician laughs.”'),
+  tx('ရွာထဲမှာ ပစ္စည်းသယ်တာမျိုး ရေးကြည့်ပါ။ နေရာပြောင်းရင် အခန်းနှစ်ခုကြားမှာ → ထည့်ပါ။','For a new cast or setting put → between scenes. Try “In a village two men carry boxes → In a bank a woman checks her balance.”'),
   tx('၂။ ဝန်ထမ်း၊ IT သမားနဲ့ အောက်ကအရာတွေထဲက တစ်မျိုးကို တွဲသုံးနိုင်ပါတယ်။','Combine an employee and a technician with one of these subjects.')+' '+props.map(p=>p[en]).join(' · '),
   tx('၃။ လုပ်ရပ် ၁၀ ခုအထိ ရေးနိုင်ပါတယ်။ “ဘယ်ဘက်၊ ညာဘက်၊ နှစ်ခါ၊ သုံးခါ၊ မြန်မြန်၊ ဖြည်းဖြည်း” ထည့်ရေးလို့ရပါတယ်။','Use up to ten actions. Try left, right, twice, three times, quickly or slowly.')+' '+Object.values(moves).map(p=>p[en]).join(' · '),
   tx('၄။ စကားပြောခန်းကို တစ်ယောက်တစ်ကြောင်း “ဝန်ထမ်း: ဘာဖြစ်တာလဲ။” လို့ ရေးပါ။ အောက်က အဆင့်တစ်ခုချင်း နှိပ်ကြည့်ပြီး စာတန်းကိုလည်း ပြင်နိုင်ပါတယ်။','Put each line of dialogue on its own line, e.g. “Employee: What happened?” Click a beat to see it and edit its captions below.'),
@@ -901,7 +1083,7 @@ $('lang').onclick=()=>{
  else{meta();fields();paint()}
 };
 function beatPreview(a){
- const phase=a.verb==='jump'?.04+.425/a.repeat:a.verb==='arrive'?.78:a.verb==='print'?.75:.48;
+ const phase=a.verb==='carry'?.62:a.verb==='jump'?.04+.425/a.repeat:a.verb==='arrive'?.78:a.verb==='print'?.75:.48;
  return a.start+(a.end-a.start)*phase
 }
 function paint(){
@@ -923,7 +1105,7 @@ function available(){
  for(const k of ['make','download','seek','go','play'])$(k).disabled=busy||!m.known||!m.raw.trim()
 }
 function meta(){
- $('count').textContent=idea.value.length+' / 360';$('which').textContent=m.plan?places[m.world][en]:m.key+' · '+places[m.world][en];
+ $('count').textContent=idea.value.length+' / '+idea.maxLength;$('which').textContent=m.plan?places[m.world][en]:m.key+' · '+places[m.world][en];
  document.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',ideas.some(s=>s[0]===x.dataset.k&&s[en+1]===idea.value)&&!!m.plan));
  available();
  if(!m.raw.trim())msg('ဇာတ်လမ်းတစ်ကြောင်း အရင်ရေးပါ။','Write an idea first.');
@@ -941,7 +1123,7 @@ function fields(){
   const mid=a?beatPreview(a):[2.16,5.55,14.19][i];
   function inspect(){stop();time=mid;cover=false;paint()}
   if(a){
-   let b=document.createElement('button');b.textContent=(i+1)+'  '+name;b.title=a.start.toFixed(1)+'s · '+places[a.world][en];
+   let b=document.createElement('button');b.textContent=(i+1)+'  '+(m.scenes?.length>1?places[a.world][en]+' · ':'')+name;b.title=a.start.toFixed(1)+'s · '+places[a.world][en];
    b.onclick=inspect;strip.append(b)
   }
   const label=document.createElement('label'),v=document.createElement('textarea');
@@ -978,7 +1160,7 @@ function compose(){
      switch(a.verb){
       case 'jump':beep(z+.12*d,234,.27,.12,844);noise(z+.73*d,.16,.36);break;
       case 'burst':case 'fall':noise(z+len*(a.verb==='fall'?.65:.36),.36,.58);beep(z+.38*d,196,.31,.17,49);break;
-      case 'run':case 'walk':case 'arrive':case 'retreat':
+      case 'carry':case 'run':case 'walk':case 'arrive':case 'retreat':
        for(let i=0;i<d*.74;i+=a.verb==='run'?.21:.39)noise(z+i,.105,.36);break;
       case 'jam':beep(z,443,.38,.135,114,1);break;
       case 'print':case 'fix':beep(z+.1*d,570,.16,.12,1030);noise(z+.24*d,Math.min(.6,d*.44),.41);break;
