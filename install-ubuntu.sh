@@ -43,7 +43,7 @@ fi
 install -d -m 0755 "$target" "$target/web"
 install -m 0644 /dev/null "$target/.gagstudio-managed"
 install -m 0644 server.py "$target/server.py"
-install -m 0644 web/{index.html,app.js,film.js,stories.js,dm.ttf,mm.ttf,score.mp3,OFL.txt,OFL-DM.txt} "$target/web/"
+install -m 0644 web/{index.html,app.js,film.js,director.js,stories.js,dm.ttf,mm.ttf,score.mp3,OFL.txt,OFL-DM.txt} "$target/web/"
 install -m 0644 gagstudio.service "$unit"
 printf 'GAG_HOST=%s\nGAG_PORT=%s\n' "$bind" "$port" > "$conf"
 chmod 0644 "$conf"

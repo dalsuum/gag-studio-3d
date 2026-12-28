@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent / "web"
 MIME = {
     "index.html": "text/html; charset=utf-8",
     "stories.js": "text/javascript; charset=utf-8",
+    "director.js": "text/javascript; charset=utf-8",
     "film.js": "text/javascript; charset=utf-8",
     "app.js": "text/javascript; charset=utf-8",
     "dm.ttf": "font/ttf",
@@ -53,7 +54,7 @@ def load_assets():
     return assets
 
 class AppHandler(BaseHTTPRequestHandler):
-    server_version = "GagStudio/1"
+    server_version = "GagStudio/2"
     sys_version = ""
     timeout = 10
 

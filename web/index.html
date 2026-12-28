@@ -8,18 +8,20 @@ section{border-radius:29px;padding:23px 14px 16px;background-color:#e8e5f7;backg
 dialog{color:#2c2742;padding:24px 28px;border:0;border-radius:25px;max-width:min(92vw,480px);line-height:2}dialog::backdrop{background:#160a4066;backdrop-filter:blur(4px)}dialog p{margin:13px 0}dialog h2{margin:0;font-size:22px}dialog .chips{margin-top:18px}
 @media(max-width:850px){main{grid-template-columns:1fr minmax(290px,.8fr);gap:20px;padding:20px 18px}.row{font-size:14px}.row svg{display:none}.chips button{padding:4px 10px}.chips{gap:5px}.tools{gap:8px}.tools label{font-size:13px}section{padding:14px}}
 @media(max-width:710px){main{grid-template-columns:1fr;max-width:540px;padding:18px 15px;gap:18px}header{height:64px}.brand{font-size:22px}#help span{display:none}h1{font-size:clamp(25px,6.8vw,32px)}p{font-size:15px}.box{padding:13px;margin-top:15px}textarea{font-size:16px;height:92px}.chips{margin-bottom:16px}.chips button{font-size:13px}.row{flex-wrap:wrap}.badge{font-size:12px}#holder{width:min(100%,328px)}}
+#timeline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}#timeline button{font-size:13px;padding:4px 10px;min-height:34px;background:white;border-radius:10px}#timeline [aria-pressed=true]{color:#5024ba;background:#eee8ff;border-color:#baabff}#missed{color:#8d391d;font-size:14px;overflow-wrap:anywhere;margin-bottom:12px}.example{display:block;text-align:left;width:100%;margin-top:12px}.chips{margin-bottom:13px}#holder{max-width:100%}#captions{max-height:360px;overflow:auto;padding:0 5px}#message{min-height:28px}article{min-width:0}#which{font-size:13px}
 </style><body>
 <header><div class="brand"><svg viewBox="0 0 48 48" width="42" height="42"><rect x="4" y="14" width="40" height="30" rx="8" fill="#252032"/><path d="M3 10L40 2 42 11 5 19Z" fill="#7449ef"/><path d="M9 9l7 6m7-9 7 6" stroke="white" stroke-width="4"/><path d="M15 30q9 11 18 0" fill="none" stroke="#ffcf4b" stroke-linecap="round" stroke-width="3.5"/><circle cx="16" cy="24" r="2" fill="white"/><circle cx="32" cy="24" r="2" fill="white"/></svg>Gag Studio</div>
 <div class="tools"><button class="flat" id="help" aria-label="Help"><i data-icon="help"></i><span data-en="How it works">သုံးနည်း</span></button><button id="lang">EN</button></div></header>
 <main><article><div class="badge"><i data-icon="film"></i>3D COMEDY MAKER</div>
-<h1><em data-en="3D comedy">3D ဟာသ</em> <span data-en="in one line">ဖန်တီးမယ်</span></h1><p data-en="Write a one-line idea. We’ll pick a setting, animate the cast and time the punchline.">ဇာတ်လမ်း တစ်ကြောင်းလောက် ရေးပါ။ နောက်ခံနဲ့ လှုပ်ရှားမှုကို အလိုအလျောက် ရွေးပေးမယ်။</p>
+<h1><em data-en="3D comedy">3D ဟာသ</em> <span data-en="in one line">ဖန်တီးမယ်</span></h1><p data-en="Write who does what, in order. Change the verbs to direct the animation.">ဘယ်နေရာမှာ ဘယ်သူ ဘာလုပ်မလဲ အစဉ်လိုက် ရေးပါ။</p>
 <div class="box"><textarea aria-label="Story prompt" id="idea" maxlength="360" spellcheck="false"></textarea><div class="line"><button id="random" class="flat"><i data-icon="dice"></i><span data-en="Try another idea">နမူနာ ပြောင်းမယ်</span></button><small id="count"></small></div></div>
 <div class="chips" id="examples"></div>
+<div id="timeline" aria-label="Action timeline"></div><p id="missed" hidden></p>
 <div class="row"><span><i data-icon="room"></i><span data-en="Background">နောက်ခံ</span></span><select id="place" aria-label="Background"></select></div>
-<div class="row"><span><i data-icon="film"></i><span data-en="Comedy routine">ဇာတ်ကွက်</span></span><select id="action" aria-label="Comedy routine"></select></div>
+<div class="row"><span><i data-icon="film"></i><span data-en="Animation mode">လှုပ်ရှားမှု</span></span><select id="action" aria-label="Animation mode"></select></div>
 <div class="row"><span><i data-icon="sound"></i><span data-en="Video">ဗီဒီယို</span></span><div class="tools"><label><input type="checkbox" id="subs" checked><span data-en="Captions">စာတန်း</span></label><label><input type="checkbox" id="audio" checked><span data-en="Sound">အသံ</span></label></div></div>
-<details id="edits"><summary><i data-icon="edit"></i><span data-en="Edit dialogue">စကားပြောခန်း ပြင်မယ်</span></summary>
-<label><span data-en="Setup">အဖွင့်</span><textarea maxlength="120"></textarea></label><label><span data-en="Reply">တုံ့ပြန်ချက်</span><textarea maxlength="120"></textarea></label><label><span data-en="Punchline">ဟာသအဆုံးသတ်</span><textarea maxlength="120"></textarea></label></details>
+<details id="edits"><summary><i data-icon="edit"></i><span data-en="Edit captions">စာတန်း ပြင်မယ်</span></summary>
+<div id="captions"></div></details>
 <button id="make"><i data-icon="spark"></i><span data-en="Create video">ဗီဒီယို ဖန်တီးမယ်</span></button><p role="status" id="message"></p></article>
 <section id="preview"><div id="holder"><div id="screen">
 <canvas id="movie" width="540" height="960" aria-label="3D video preview"></canvas><button id="play" aria-label="Play"><i data-icon="play"></i></button>
@@ -30,4 +32,4 @@ dialog{color:#2c2742;padding:24px 28px;border:0;border-radius:25px;max-width:min
 <a hidden id="again"></a><button class="flat" id="copy"><i data-icon="copy"></i><span data-en="Copy AI video prompt">AI Prompt ကူးမယ်</span></button>
 </div></section></main>
 <dialog id="modal"><div class="line"><h2 id="title"></h2><button class="flat" id="shut" aria-label="Close">✕</button></div><div id="content"></div></dialog>
-<script src="stories.js"></script><script src="film.js"></script><script src="app.js"></script></body></html>
+<script src="stories.js"></script><script src="director.js"></script><script src="film.js"></script><script src="app.js"></script></body></html>

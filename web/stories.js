@@ -66,12 +66,13 @@ const stories=[
 function analyse(raw,override='auto',action='auto'){
  const lines=raw.trim().split(/\n+|\s*\|\s*/).filter(Boolean).map(s=>s.trim().replace(/^[^:：]{1,28}[:：]\s*/,''));
  const input=raw.trim().normalize('NFC').toLowerCase(),mm=/[\u1000-\u109f]/.test(raw);
- const loc=Object.keys(places).map(k=>[k,input.replace(/power *bank|ပါဝါဘဏ်/g,'').search(places[k][2])]).filter(o=>o[1]>=0).sort((a,b)=>a[1]-b[1])[0]?.[0];
- const subject=loc?input.replace(places[loc][2],''):input;
- const match=stories.find(s=>s[0]===action)||stories.find(s=>s[2].test(subject))||stories.find(s=>s[2].test(input))||stories[({gym:7,school:10,server:5,bank:6,cafe:2,kitchen:8})[loc]];
- const s=match||stories[12],world=override==='auto'?(loc||s[1]):override;
+ const loc=locationIn(input);
+ const style={raw,hash:103,night:/night|midnight|ညဘက်|ညမှာ|ညအချိန်|သန်းခေါင်/.test(input),rain:/မိုးရွာ|raining|rainy/.test(input),male:/\b(man|boy|brother|he)\b|ယောက်ျားလေး|ကောင်လေး/.test(input),color:/\bred\b|အနီ/.test(input)?0xe34c45:/\bblue\b|အပြာ/.test(input)?0x2766cc:/\byellow\b|အဝါ/.test(input)?0xf6a72b:null};
+ if(action==='auto')return {...style,...direct(raw,override)};
+ const s=stories.find(s=>s[0]===action);
+ if(!s)return {...style,...direct(raw,override)};
+ const world=override==='auto'?(loc||s[1]):override;
  let text=mm?s.slice(4,7):s.slice(8);
- if(!match)text=[lines[0]||'',mm?'ဒါဆို…':'In that case…',mm?'နောက်တစ်ဘူး ထပ်ဖွင့်ကြည့်ဦး။':'Try opening another box!'];
  const quotes=Array.from(raw.matchAll(/[“"]([^"”]+)[”"]/g),x=>x[1]);
  if(lines.length===1&&quotes.length>=2)lines.splice(0,1,...quotes);
  if(lines.length>=3) text=[lines[0],lines[1],lines.slice(2).join(' ')];
@@ -81,5 +82,5 @@ function analyse(raw,override='auto',action='auto'){
    text=parts.length>=2?[lines[0],parts[0],parts.slice(1).join(' ')]:[lines[0],'',lines[1]];
  }
  let hash=103;for(const c of input)hash=(hash*31+c.charCodeAt(0))>>>0;
- return {raw,id:stories.indexOf(s),key:s[0],world,text,hash,known:!!match,night:/night|midnight|ညဘက်|ညမှာ|ညအချိန်|သန်းခေါင်/.test(input),rain:/မိုးရွာ|raining|rainy/.test(input),male:/\b(man|boy|brother|he)\b|ယောက်ျားလေး|ကောင်လေး/.test(input),color:/\bred\b|အနီ/.test(input)?0xe34c45:/\bblue\b|အပြာ/.test(input)?0x2766cc:/\byellow\b|အဝါ/.test(input)?0xf6a72b:null};
+ return {...style,id:stories.indexOf(s),key:s[0],world,text,hash,known:true};
 }

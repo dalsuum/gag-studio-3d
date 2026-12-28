@@ -4,7 +4,9 @@
 
 [မြန်မာလို အသုံးပြုနည်း](README-MM.txt) · [Local setup](README.txt)
 
-Try typing **ကော်ဖီဆိုင်မှာ Wi-Fi နှေးလို့ IT သမားကို အကူအညီတောင်းတယ်**. The app selects a café and the Wi-Fi routine. Use two or three lines to supply your own dialogue.
+Try **ရုံးမှာ Printer က နှစ်ခါခုန်ပြီး လည်တယ်။ IT သမားက လန့်တယ်။ Printer က စာရွက်ထုတ်တယ်။** Then try **ရုံးမှာ Printer က လည်ပြီး လဲကျတယ်။ ပြန်ထပြီး ပျံတက်တယ်။** The same printer follows two different sets of directions.
+
+The default **From prompt** mode uses local rules to turn recognizable actions into a timeline. The renderer calculates movement, camera shots and effects for those actions. It does not use a generative AI model, download footage or send the prompt to a service. The original 13 fixed routines remain available as explicit presets.
 
 ## Quick start
 
@@ -36,11 +38,24 @@ sudo systemctl status gagstudio --no-pager
 
 LAN mode serves plain HTTP without sign-in. Use a trusted network and limit access to the intended clients. The installer leaves firewall rules unchanged. To keep the server on loopback, run the installer without arguments and use the SSH forwarding instructions in [README-MM.txt](README-MM.txt).
 
+## Update a running Ubuntu service
+
+Run these commands in your existing Git checkout on the Ubuntu guest, substituting the same IP address and port used during installation.
+
+```bash
+git pull --ff-only
+sudo bash install-ubuntu.sh 192.168.252.50 8787
+```
+
+If you installed from a ZIP, extract the latest release of the source into a new directory and run the installer there. The installer copies the web files and restarts the service. Reload the page and look for **From prompt** and the clickable action timeline. For a foreground session, stop the old process and launch the new checkout with the original arguments.
+
 ## Make a clip
 
-1. Type an idea, or pick an example. Keyword matching selects from 13 built-in routines and 10 locations. You can override either selection.
-2. Adjust the three dialogue beats, captions and sound, then select **Create video**.
-3. Select **Download video** and keep the tab visible for 16 seconds. The browser saves a 720 × 1280 MP4 or WebM, depending on codec support.
+1. Write one action per clause. Use commas, periods, “then”, “ပြီး” or new lines. The order sets the timeline. Include a location or choose one of 10 backgrounds.
+2. Combine an employee, a technician and **one** supported prop or companion. For example, try “In the park a robot runs right, dances, shrinks and vanishes.” Open **How it works** for the vocabulary. Try “twice”, “slowly”, “left” or “high” with a jump.
+3. Review the timeline. Click a beat to inspect it. It shows up to 10 recognized actions. Unsupported wording can be missed or misinterpreted. No matching action leaves playback disabled. To subtitle dialogue, put each line on its own line with a speaker label, e.g. `Employee: Is the printer working?` and `IT: It is now!` Two or three plain lines without actions also become dialogue.
+4. Add captions per beat and preview with **Create video**. A preset uses the original three caption fields. Editing the prompt returns to **From prompt**.
+5. Select **Download video** and keep the tab visible for 16 seconds. The browser saves a 720 × 1280 MP4 or WebM, depending on codec support.
 
 The soundtrack includes instrumental music and sound effects. Dialogue appears as captions. The server serves static files, and the browser handles prompts and exports.
 
@@ -49,6 +64,7 @@ The soundtrack includes instrumental music and sound effects. Dialogue appears a
 | File | Purpose |
 | --- | --- |
 | [web/stories.js](web/stories.js) | Bilingual prompts, routines and background selection |
+| [web/director.js](web/director.js) | Action parsing, timing and pose calculation |
 | [web/film.js](web/film.js) | 3D renderer, camera, characters, animation and captions |
 | [web/app.js](web/app.js) | Playback, audio mixing and recording |
 | [web/index.html](web/index.html) | Editor and responsive layout |
@@ -57,6 +73,6 @@ The soundtrack includes instrumental music and sound effects. Dialogue appears a
 
 The server reads assets at startup. Restart it after editing the files in `web/`. Rebuild the portable edition with `python3 build_offline.py`. On Windows use `py -3 build_offline.py`.
 
-To check the package, run `python3 server.py --check`. While the local server is running, [the health endpoint](http://localhost:8787/healthz) should return `Gag Studio OK`.
+To check the package, run `python3 server.py --check`. With Node.js 18 or later, run `node tests/director.cjs` to check both builds, timeline order, scene changes, captions and rendered pixels. Node is only used for development tests. While the local server is running, [the health endpoint](http://localhost:8787/healthz) should return `Gag Studio OK`.
 
 Bundled font licenses are included for [DM Sans](web/OFL-DM.txt) and [Noto Sans Myanmar](web/OFL.txt).

@@ -24,7 +24,7 @@ Ubuntu
   rules are added. Use the SSH method in README-MM.txt for laptop localhost access.
 
 Development
-  Edit web/index.html, web/app.js, web/film.js or web/stories.js, then restart
+  Edit web/index.html, web/app.js, web/director.js, web/film.js or web/stories.js, then restart
   the foreground server. For the installed service, rerun the same installer
   command to deploy the edited files. Offline.html is a separate static snapshot.
   Local fonts and their licenses are under web/. The original score is score.mp3.

@@ -12,7 +12,7 @@ def read(name):
 
 def build():
     html = read('index.html')
-    for name in ('stories.js', 'film.js', 'app.js'):
+    for name in ('stories.js', 'director.js', 'film.js', 'app.js'):
         source = read(name)
         tag = '<script src="' + name + '"></script>'
         if tag not in html or '</script' in source.lower():
